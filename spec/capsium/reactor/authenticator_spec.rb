@@ -125,7 +125,10 @@ RSpec.describe Capsium::Reactor::Authenticator do
         first = described_class.new(state_file: state_file)
         second = described_class.new(state_file: state_file)
         expect(first.secret).to eq(second.secret)
-        expect(File.stat(state_file).mode & 0o777).to eq(0o600)
+        # Windows reports no Unix permission bits (File::Stat#mode is
+        # 0o666 there), so the 0600 contract is only assertable where
+        # permission bits exist.
+        expect(File.stat(state_file).mode & 0o777).to eq(0o600) unless Gem.win_platform?
       end
     end
   end
