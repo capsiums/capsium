@@ -65,7 +65,7 @@ module Capsium
 
         target = File.join(package_path, relative_path)
         FileUtils.mkdir_p(File.dirname(target))
-        File.binwrite(target, entry.get_input_stream.read)
+        File.binwrite(target, entry.get_input_stream(&:read))
       end
 
       def extract_zip_subtree(zip_file, dir, package_path)

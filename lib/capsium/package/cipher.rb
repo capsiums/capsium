@@ -84,7 +84,7 @@ module Capsium
         return File.read(envelope) if File.directory?(path) && File.file?(envelope)
         return nil if File.directory?(path)
 
-        Zip::File.open(path) { |zip| zip.find_entry(ENVELOPE_FILE)&.get_input_stream&.read }
+        Zip::File.open(path) { |zip| zip.find_entry(ENVELOPE_FILE)&.get_input_stream(&:read) }
       rescue Errno::ENOENT, Zip::Error
         nil
       end
@@ -228,7 +228,7 @@ module Capsium
           entry = zip.find_entry(entry_name)
           raise CipherError, "entry missing in #{path}: #{entry_name}" unless entry
 
-          return entry.get_input_stream.read
+          return entry.get_input_stream(&:read)
         end
       rescue Errno::ENOENT, Zip::Error => e
         raise CipherError, "cannot read #{entry_name} in #{path}: #{e.message}"

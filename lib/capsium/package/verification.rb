@@ -57,7 +57,7 @@ module Capsium
                                                   expected: expected_checksum)
               next
             end
-            actual = Digest::SHA256.hexdigest(entry.get_input_stream.read)
+            actual = Digest::SHA256.hexdigest(entry.get_input_stream(&:read))
             next if actual == expected_checksum
 
             errors << Security::ChecksumMismatch.new(path: relative_path,
