@@ -65,7 +65,7 @@ module Capsium
           entry = zip.find_entry(METADATA_FILE)
           raise DependencyError, "no #{METADATA_FILE} in #{cap_path}" unless entry
 
-          JSON.parse(entry.get_input_stream.read)["version"].to_s
+          JSON.parse(entry.get_input_stream(&:read))["version"].to_s
         end
       end
       private_class_method :cap_version

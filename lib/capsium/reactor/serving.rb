@@ -164,7 +164,7 @@ module Capsium
           entry = zip_file.find_entry(resource)
           return respond_not_found(response) unless entry
 
-          body = entry.get_input_stream.read
+          body = entry.get_input_stream(&:read)
           body, headers = inherited_processing(route, body, headers_for(route))
           response.status = 200
           response["Content-Type"] = content_type_for(mount, route, resource)
