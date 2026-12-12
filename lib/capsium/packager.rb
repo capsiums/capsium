@@ -40,8 +40,13 @@ module Capsium
       Zip::File.open(cap_file_path) do |zip_file|
         zip_file.each do |entry|
           entry_path = safe_entry_path(destination, entry.name)
+          if entry.directory?
+            FileUtils.mkdir_p(entry_path)
+            next
+          end
+
           FileUtils.mkdir_p(File.dirname(entry_path))
-          entry.extract(entry_path)
+          write_entry(entry, entry_path)
         end
       end
     end
@@ -188,6 +193,23 @@ module Capsium
 
     def contained?(entry_path, destination)
       entry_path.start_with?("#{destination}#{File::SEPARATOR}")
+    end
+
+    # Writes one archive entry to entry_path by streaming the archive
+    # input stream. Zip::Entry#extract is deliberately not used: rubyzip
+    # 3.0 changed it from `extract(dest_path)` to
+    # `extract(entry_path, destination_directory:)`, so an absolute
+    # destination passed positionally is joined onto the current
+    # directory — every unpacked file then landed under the working
+    # directory instead of the package directory, and on Windows the
+    # joined path keeps a drive letter so mkdir fails outright.
+    # Streaming keeps unpack working across the whole rubyzip range the
+    # gemspec declares and leaves the path policy to safe_entry_path
+    # alone.
+    def write_entry(entry, entry_path)
+      entry.get_input_stream do |input|
+        File.open(entry_path, "wb") { |output| IO.copy_stream(input, output) }
+      end
     end
 
     def generate_security(package)
