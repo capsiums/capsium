@@ -1,0 +1,5 @@
+# Package fixtures are pinned by byte checksums: security.json carries the
+# SHA-256 of the package's own files, so any line-ending conversion breaks
+# `capsium package validate` (and every spec that loads them) on checkouts
+# with core.autocrlf enabled — Git for Windows' default.
+spec/fixtures/** -text
