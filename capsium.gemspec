@@ -40,7 +40,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "json"
   spec.add_dependency "json-schema"
   spec.add_dependency "listen"
-  spec.add_dependency "lutaml-model", ">= 0.8", "< 1.0"
+  spec.add_dependency "lutaml", "~> 0.12.0"
   spec.add_dependency "marcel"
   spec.add_dependency "rnp", ">= 1.0"
   spec.add_dependency "rubyzip", ">= 2.3.2", "< 4.0"
