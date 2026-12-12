@@ -11,5 +11,13 @@ on:
 jobs:
   rake:
     uses: metanorma/ci/.github/workflows/generic-rake.yml@main
+    with:
+      # The tests-passed cascade self-dispatches through `pat_token`, which
+      # this repository does not carry, so on the default branch the gate job
+      # always ended with "Resource not accessible by integration" while the
+      # matrix itself was green. Nothing here consumes the tests-passed
+      # event, and releases are driven by this repository's own release
+      # workflow dispatch rather than the do-release cascade.
+      cascade: false
     secrets:
       pat_token: ${{ secrets.METANORMA_CI_PAT_TOKEN }}
